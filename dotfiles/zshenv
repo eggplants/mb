@@ -51,3 +51,6 @@ unset _f
 
 # Vite+ bin (https://viteplus.dev)
 [[ ! -f "$HOME/.config/vite-plus/env" ]] || . "$HOME/.config/vite-plus/env"
+
+# Vite+ bin (https://viteplus.dev)
+. "/home/eggplants/.vite-plus/env"
