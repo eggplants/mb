@@ -34,7 +34,7 @@ services:
       caddy_4.respond: "@outside 403"
       caddy_4.reverse_proxy: 172.30.0.1:9090
   tuner-agent:
-    image: ghcr.io/danything/denpa-agent:2.63.0@sha256:4f6c9092228746a429dd299de4201798341629f276754799d331ca426fc68474
+    image: ghcr.io/danything/denpa-agent:2.68.2@sha256:cde6cf7a5b54e46a3ad6171352ac22ed132f82023718afc2710cbee9c14a26de
     restart: unless-stopped
     stop_grace_period: 6h5m
     cap_add:
@@ -54,7 +54,7 @@ services:
     labels:
       com.getarcaneapp.arcane.updater: "false"
   denpa:
-    image: ghcr.io/danything/denpa:2.63.0@sha256:bf0c38a25b43e1518ea3ac95d4677fa488a516b75ce2afb9904eca6fcf7144f4
+    image: ghcr.io/danything/denpa:2.68.2@sha256:156f4046ac320c5410140df2986e644453ece984e6917eeb749320c8ff4d7cdc
     restart: unless-stopped
     stop_grace_period: 6h5m
     depends_on:
