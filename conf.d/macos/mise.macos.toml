@@ -146,6 +146,7 @@ run = [
   { task = "setup:macos" },
   { task = "setup:gpg" },
   { task = "setup:git" },
+  { task = "setup:gh" },
   { task = "setup:docker" },
   { task = "setup:vscode" },
   { task = "setup:claude" },

@@ -63,7 +63,7 @@ enabled = false
 [tasks.bootstrap]
 description = "Run imperative setup steps after the declarative bootstrap"
 depends = ["host:check"]
-run = [{ task = "setup:gpg" }, { task = "setup:git" }, { task = "setup:docker" }, { task = "setup:claude" }, { task = "setup:bitwarden" }]
+run = [{ task = "setup:gpg" }, { task = "setup:git" }, { task = "setup:gh" }, { task = "setup:docker" }, { task = "setup:claude" }, { task = "setup:bitwarden" }]
 
 [tasks."autoinstall:validate"]
 description = "Validate docs/autoinstall.yaml of the current checkout"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Install gh extensions"
+set -euo pipefail
+
+# update with `gh extension upgrade --all`
+extensions=(
+  babarot/gh-infra
+)
+
+# gh extension needs a login even to list; setup:git, which runs before this, logs in
+if ! gh auth status --hostname github.com &>/dev/null; then
+  echo "setup:gh: skipping gh extensions: run gh auth login first" >&2
+  exit 0
+fi
+
+installed="$(gh extension list | cut -f2)"
+for ext in "${extensions[@]}"; do
+  grep -qxF "$ext" <<<"$installed" || gh extension install "$ext"
+done
