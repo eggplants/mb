@@ -53,6 +53,7 @@ bash <(curl -fsSL https://egpl.dev/mb/bootstrap.sh)
 ### Ubuntu
 
 Install [Ubuntu Desktop](https://ubuntu.com/download/desktop) with [`autoinstall.yaml`](./docs/autoinstall.yaml)
+
 - <https://egpl.dev/mb/autoinstall.yaml>
 
 It installs mise and clones this repo to `~/.config/mise`. After restarted:
@@ -107,10 +108,13 @@ On a new disk, open denpa, check the tuners and the card reader in Settings > Re
 
 - denpa: <https://npi01.home.arpa>
   Trust Caddy's internal CA root:
+
   ```bash
   sudo docker exec denpa-genkan-1 cat /data/caddy/pki/authorities/local/root.crt > ~/root.crt
   ```
+
 - Tuner agent: `sudo docker exec denpa-tuner-agent-1 denpa-agent --status | jq` on the NanoPi
+
 - Grafana: <http://npi01.home.arpa:3000>
 
 </details>

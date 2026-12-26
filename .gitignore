@@ -2,6 +2,8 @@
 *.save
 *.deb
 .DS_Store
+# rumdl's cache (`mise run lint` / `mise run format`)
+.rumdl_cache/
 # per machine (written by bootstrap.sh), never committed
 miserc.local.toml
 miserc.local.toml.bak.*

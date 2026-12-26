@@ -1,11 +1,16 @@
 [tools]
+rumdl = { version = "0.4.2", os = ["linux", "macos", "windows"] }
 shellcheck = { version = "0.11.0", os = ["linux", "macos", "windows"] }
 shfmt = { version = "3.14.1", os = ["linux", "macos", "windows"] }
 tombi = { version = "1.8.5", os = ["linux", "macos", "windows"] }
 
 [tasks.format]
-description = "Format TOML and shell scripts"
+description = "Format Markdown, TOML and shell scripts"
 depends = ["format:*"]
+
+[tasks."format:md"]
+description = "Format Markdown files with rumdl"
+run = "rumdl fmt ."
 
 [tasks."format:toml"]
 description = "Format TOML files with tombi"
@@ -16,8 +21,12 @@ description = "Format shell scripts with shfmt"
 run = "shfmt -i 2 -ci -w ."
 
 [tasks.lint]
-description = "Lint TOML and shell scripts"
+description = "Lint Markdown, TOML and shell scripts"
 depends = ["lint:*"]
+
+[tasks."lint:md"]
+description = "Lint Markdown files with rumdl"
+run = "rumdl check ."
 
 [tasks."lint:toml"]
 description = "Check TOML formatting and lint against the mise schema with tombi"
