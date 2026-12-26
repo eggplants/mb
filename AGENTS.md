@@ -17,7 +17,7 @@ mb remote gam --ask-sudo-password [--dry-run]  # Ubuntu Desktop: apply remote/ga
 
 The `mise run` tasks come from `.mise.toml` (repo dev config: tasks plus pinned `rumdl`, `tombi`, `shfmt` and `shellcheck`), so run them from the repo root (`mise trust` it once in a checkout outside `~/.config/mise`).
 
-- Never pass `-E`/`-P`, set `MISE_ENV`/`MISE_PROFILE`/`MISE_ENVIRONMENT`, or use `-C`: they *replace* the machine's env list. Always run mise from `~`, never from inside `conf.d/`.
+- Never pass `-E`/`-P`, set `MISE_ENV`/`MISE_PROFILE`/`MISE_ENVIRONMENT`, or use `-C`: they *replace* the machine's env list. Run mise from `~`, never from inside `conf.d/`; the exceptions are the `mise run` tasks in this section, which run from the repo root.
 - To preview another platform, use `bash ci/check.sh`; the guard intentionally rejects `mise -E <other platform>` on this host.
 - `mise run autoinstall:validate` (Ubuntu module only) validates `docs/autoinstall.yaml` with Docker.
 
