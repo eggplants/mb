@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Fail unless this machine's env selection (miserc.local.toml) is valid and matches this host"
 #MISE hide=true
-# Runs before every platform's bootstrap task and before the destructive NanoPi tasks
-# (#MISE depends=["host:check"]), so `mise bootstrap --only task`, `mise run bootstrap` and
-# `mise run hdd:init` cannot run on the wrong host. `--detect` prints this host's platform.
-# On Windows mise runs tasks/host/check.ps1 as host:check instead of this script.
-# The host tests mirror guard.tera, bootstrap.sh and the .ps1 twins (ci/check.sh compares them).
 set -euo pipefail
 # shellcheck disable=SC1091 # /etc/os-release
 if [[ -n "${TERMUX_VERSION:-}" || -x /data/data/com.termux/files/usr/bin/pkg ]]; then

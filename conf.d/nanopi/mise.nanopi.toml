@@ -1,6 +1,3 @@
-# NanoPi R6S TV server (Debian 13 trixie, arm64). Loads after conf.d/linux (apt base,
-# Docker repository key, login shell).
-
 [settings]
 minimum_release_age = "7d"
 write_targets.tools = "~/.config/mise/conf.d/nanopi/mise.nanopi.toml"
@@ -27,27 +24,18 @@ ripgrep = "latest"
 "apt:prometheus" = "latest"
 "apt:prometheus-node-exporter" = "latest"
 "apt:grafana-enterprise" = "latest"
-"apt:nftables" = "latest"  # [bootstrap.linux.firewall]
-"apt:ntpsec" = "latest"  # time sync (the image had it only as a dependency of ntp)
+"apt:nftables" = "latest"
+"apt:ntpsec" = "latest"
 
 [bootstrap.hooks]
-# Arcane's encryption key (compose/arcane/compose.yaml). Losing it loses the secrets Arcane
-# stores (the denpa Git sync's AGENT_PAIR_TOKEN, Git credentials), so it is never rewritten.
 pre-packages = """
 [ -s "$HOME/.config/mise/compose/arcane/.env" ] || (umask 077; echo "ARCANE_ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\\n')" > "$HOME/.config/mise/compose/arcane/.env")
 """
 
-# apt sources
-
-# The image's one-line sources.list, replaced by debian.sources below
 [bootstrap.files."/etc/apt/sources.list"]
 state = "absent"
 phase = "pre-packages"
 
-# The suite follows /etc/os-release, so a release upgrade (sed to the new codename, then
-# full-upgrade) is not reverted by the next bootstrap. os = "linux": exec() must never render
-# on another OS (plan there would fail). The .gpg keyring is a file on bookworm and a symlink
-# to .pgp on trixie.
 [bootstrap.files."/etc/apt/sources.list.d/debian.sources"]
 os = "linux"
 template = true
@@ -67,8 +55,6 @@ Components: main contrib non-free
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 """
 
-# Written by the Tailscale install script / the old manual setup; replaced by the .sources
-# files below (a different Signed-By makes apt fail). conf.d/linux removes docker.list.
 [bootstrap.files."/etc/apt/sources.list.d/tailscale.list"]
 state = "absent"
 phase = "pre-packages"
@@ -109,15 +95,12 @@ Architectures: arm64
 Signed-By: /etc/apt/keyrings/grafana.asc
 """
 
-# system
-
 [bootstrap.files."/etc/locale.gen"]
 content = """
 en_US.UTF-8 UTF-8
 ja_JP.UTF-8 UTF-8
 """
 
-# Debian 13 makes /etc/default/locale a symlink to it
 [bootstrap.files."/etc/locale.conf"]
 content = "LANG=en_US.UTF-8\n"
 
@@ -125,7 +108,6 @@ content = "LANG=en_US.UTF-8\n"
 content = "PasswordAuthentication no\n"
 notify = ["ssh"]
 
-# denpa's tuner agent drives the PX-W3U4 over libusb; px4_drv would hold the device
 [bootstrap.files."/etc/modprobe.d/blacklist-px4_drv.conf"]
 content = "blacklist px4_drv\n"
 
@@ -135,7 +117,6 @@ ACTION=="add", SUBSYSTEM=="scsi", ENV{DEVTYPE}=="scsi_device", ATTRS{idVendor}==
   ATTR{timeout}="180"
 """
 
-# the denpa container's AppArmor profile (compose/denpa/compose.yaml)
 [bootstrap.files."/etc/apparmor.d/docker-denpa"]
 source = "files/apparmor/docker-denpa"
 notify = ["apparmor"]
@@ -146,8 +127,6 @@ content = """
 """
 notify = ["docker"]
 
-# Prometheus (Debian's default config scrapes node-exporter as job "node") for the
-# Node Exporter Full dashboard
 [bootstrap.files."/etc/grafana/provisioning/datasources/prometheus.yaml"]
 content = """
 apiVersion: 1
@@ -161,7 +140,6 @@ datasources:
 """
 notify = ["grafana-server"]
 
-# denpa's config (tuners, channels) and recordings; its database is the volume denpa_denpa-data
 [bootstrap.directories."/mnt/hdd1/denpa/config"]
 
 [bootstrap.directories."/mnt/hdd1/denpa/raw"]
@@ -180,7 +158,6 @@ enabled = true
 state = "running"
 enabled = true
 
-# oneshot: loads /etc/apparmor.d; restarted when docker-denpa changes
 [bootstrap.services.apparmor]
 state = "running"
 enabled = true
@@ -201,11 +178,6 @@ enabled = true
 state = "running"
 enabled = true
 
-# Grafana, Prometheus and Arcane are reached through genkan (compose/denpa) at
-# <name>.npi01.home.arpa, so their ports refuse everyone else, LAN and tailnet alike (the tailnet
-# resolves home.arpa by split DNS and reaches the LAN through a subnet router). Allows and
-# rejects apply in this order; anything else is allowed. Without genkan, use
-# `ssh -L 3552:localhost:3552 npi01.local` (loopback is always allowed).
 [bootstrap.linux.firewall]
 backend = "nftables"
 default_incoming = "allow"
@@ -217,14 +189,11 @@ rules = [
   { name = "arcane", action = "reject", protocol = "tcp", port = 3552 },
 ]
 
-# Arcane, which deploys denpa, its tuner agent and genkan's proxy (compose/denpa) by Git sync.
-# The files, directories and services above are denpa's host side and stay here.
-
 [bootstrap.compose.arcane]
 project_dir = "{{ xdg_config_home }}/mise/compose/arcane"
 project_name = "arcane"
-pull = "missing"  # Arcane updates its own :latest image
-sudo = true  # the user may not be in the docker group yet
+pull = "missing"
+sudo = true
 depends_on = [
   "package:apt:docker-compose-plugin",
   "service:docker",

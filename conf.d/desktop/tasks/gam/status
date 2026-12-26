@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 #MISE description="Show gam's model download and llama-server, and which model is loaded"
 set -euo pipefail
-# the host is [bootstrap.remote.hosts.gam] in mise.desktop.toml; the port is port in remote/gam/mise.toml
 gam=eggplants@gam.home.arpa api=http://gam.home.arpa:8080
 ssh "$gam" 'systemctl --no-pager status llama-model.service llama-server.service || true; df -h /srv/models; free -g'
 key="$(ssh "$gam" 'grep -v ^# /etc/llama-server/api-keys')"
-# the key goes over stdin as a curl config line, which keeps it out of the process list
 if models="$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -fsS --config - "$api/models")"; then
   jq -r '.data[] | "model \(.id): \(.status.value)\(if .status.failed then " (last load failed)" else "" end)"' <<<"$models"
 else

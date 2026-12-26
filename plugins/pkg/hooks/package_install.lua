@@ -9,8 +9,6 @@ local function specs(packages)
 end
 
 function PLUGIN:PackageInstall(ctx)
-    -- Termux's *-repo packages (glibc-repo, x11-repo, tur-repo, ...) add apt sources, so
-    -- they go first and the package lists are refreshed before the rest (e.g. glibc-runner)
     local repos, rest = {}, {}
     for _, pkg in ipairs(ctx.packages) do
         table.insert(pkg.name:match("%-repo$") and repos or rest, pkg)
@@ -22,7 +20,6 @@ function PLUGIN:PackageInstall(ctx)
     if ctx.update then
         cmd.exec("pkg update -y")
     end
-    -- PKGS holds names validated by Termux's apt; keep it unquoted to split it
     if #repos > 0 then
         cmd.exec("pkg install -y -- $PKGS", { env = { PKGS = specs(repos) } })
         cmd.exec("apt-get update")

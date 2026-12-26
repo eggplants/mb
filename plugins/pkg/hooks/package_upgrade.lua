@@ -14,7 +14,5 @@ function PLUGIN:PackageUpgrade(ctx)
         print("would upgrade all packages (requested: " .. table.concat(names, " ") .. ")")
         return
     end
-    -- Termux does not support partial upgrades: library deps are unversioned, so upgrading
-    -- only the listed packages can leave them linked against an old soname (e.g. ffmpeg vs libplacebo)
     cmd.exec("pkg upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold")
 end

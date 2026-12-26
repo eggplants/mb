@@ -6,8 +6,6 @@ set -euo pipefail
 
 hostname=npi01
 
-# Not [bootstrap.users] with state = "absent": mise fails to look up a missing
-# user when getpwnam() leaves errno = ENOENT.
 if id pi &>/dev/null; then
   sudo userdel -r pi
 fi
@@ -22,7 +20,6 @@ if [[ "$(timedatectl show -p Timezone --value)" != Asia/Tokyo ]]; then
   sudo timedatectl set-timezone Asia/Tokyo
 fi
 
-# /etc/locale.gen and /etc/locale.conf are written by [bootstrap.files]
 if ! locale -a | grep -qx en_US.utf8 || ! locale -a | grep -qx ja_JP.utf8; then
   sudo locale-gen
 fi
@@ -31,8 +28,6 @@ if ! tailscale status &>/dev/null; then
   sudo tailscale up --qr
 fi
 
-# Tailscale masquerades traffic it forwards from tailscale0, which includes Docker's DNAT to
-# genkan, so denpa would see 172.30.0.1 instead of the tailnet peer
 if [[ "$(tailscale debug prefs | jq .NoSNAT)" != true ]]; then
   sudo tailscale set --snat-subnet-routes=false
 fi

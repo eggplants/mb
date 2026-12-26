@@ -1,14 +1,9 @@
 {%- set hf = env.HOME ~ "/.local/share/mise/installs/pipx-huggingface-hub/" ~ vars.huggingface_hub ~ "/bin/hf" -%}
-# Written by mise bootstrap (mb: remote/gam/files/llama-model.service).
-# Downloads every model in `models` once (hf resumes a partial download, and skips a complete
-# one quickly), then starts llama-server. It runs at boot until each model has its marker, and
-# bootstrap.sh starts it with --no-block.
 [Unit]
 Description=Download the models for llama-server
 Wants=network-online.target
 After=network-online.target
 RequiresMountsFor={{ vars.models_mount }}
-# "|": run if any marker is missing
 {%- for id in vars.models | split(pat=" ") %}
 {%- set dir = vars.models_mount ~ "/" ~ (vars[id ~ "_repo"] | split(pat="/") | last) %}
 ConditionPathExists=|!{{ dir }}/.{{ vars[id ~ "_file"] }}-{{ vars[id ~ "_revision"] }}.complete
@@ -21,7 +16,6 @@ User={{ env.USER }}
 Group={{ env.USER }}
 Environment=HF_HOME={{ vars.models_mount }}/.cache/huggingface
 Environment=HF_HUB_DISABLE_TELEMETRY=1
-# every shard of <id>_file, and the Engram file; systemd passes the * to hf as is
 {%- for id in vars.models | split(pat=" ") %}
 {%- set dir = vars.models_mount ~ "/" ~ (vars[id ~ "_repo"] | split(pat="/") | last) %}
 {%- set file = vars[id ~ "_file"] %}

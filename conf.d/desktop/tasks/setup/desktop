@@ -7,7 +7,6 @@ config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# HackGen NF font
 if [[ -z "$(fc-list 'HackGen Console NF')" ]]; then
   url="$(
     curl -fsSL https://api.github.com/repos/yuru7/HackGen/releases/latest |
@@ -19,8 +18,6 @@ if [[ -z "$(fc-list 'HackGen Console NF')" ]]; then
   fc-cache -f ~/.local/share/fonts
 fi
 
-# AppManager: self-managed in ~/Applications (it moves itself there and owns
-# its .desktop entry and updates), so install it with its own CLI.
 if [[ ! -x ~/Applications/AppManager ]]; then
   url="$(
     curl -fsSL https://api.github.com/repos/kem-a/AppManager/releases/latest |
@@ -31,10 +28,6 @@ if [[ ! -x ~/Applications/AppManager ]]; then
   "$tmp/AppManager.AppImage" install "$tmp/AppManager.AppImage"
 fi
 
-# Android Studio: unpacked into a user-writable dir so its own updater can
-# patch it; `studio` is linked into ~/.local/bin and the launcher is a
-# [dotfiles] entry. Staged on disk, not in $tmp: the archive is 1.6 GB and
-# /tmp is a tmpfs.
 if [[ ! -x ~/.local/share/android-studio/bin/studio.sh ]]; then
   read -r url sum < <(
     curl -fsSL https://jb.gg/android-studio-releases-list.json |
@@ -53,14 +46,11 @@ fi
 mkdir -p ~/.local/bin
 ln -sfn ~/.local/share/android-studio/bin/studio ~/.local/bin/studio
 
-# GNOME needs a D-Bus session; run `mise run setup:desktop` again from a
-# graphical login if this was skipped.
 if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
   echo "setup:desktop: no D-Bus session; skipped GNOME settings" >&2
   exit 0
 fi
 
-# GNOME Shell extensions (enabled by dconf below; takes effect after re-login)
 shell_version="$(gnome-shell --version | awk '{print $3}')"
 for uuid in runcat@kolesnikov.se caffeine@patapon.info; do
   gnome-extensions list | grep -qx "$uuid" && continue

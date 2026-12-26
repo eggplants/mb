@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# First-time setup of a machine from eggplants/mb. Later runs: mb (or mise bootstrap).
-#
-#   bash <(curl -fsSL https://egpl.dev/mb/bootstrap.sh) [mise bootstrap args]
-#
-# Installs git and mise when missing, clones this repo to ~/.config/mise (unless it is already
-# there, as after Ubuntu's autoinstall.yaml), pins this machine's env list in miserc.local.toml
-# (unless one exists), runs the platform pre-steps, then `mise bootstrap`.
-# Ubuntu: DESKTOP=1 / DESKTOP=0 overrides the desktop detection (ubuntu-desktop-minimal).
-# The host tests mirror tasks/host/check and guard.tera (ci/check.sh compares them).
 set -euo pipefail
 
 repo=https://github.com/eggplants/mb.git
@@ -43,7 +34,6 @@ case "$platform" in
       xcode-select --install
       die "re-run this after the Command Line Tools finish installing"
     fi
-    # the colima LaunchAgent runs ~/.local/bin/mise, so install it there (not with Homebrew)
     [[ -x "$HOME/.local/bin/mise" ]] || curl -fsSL https://mise.run | sh
     ;;
   termux)
@@ -68,18 +58,15 @@ elif ! [[ "$(git -C "$config_dir" remote get-url origin 2>/dev/null)" =~ eggplan
 fi
 [[ -f "$config_dir/miserc.local.toml" ]] || echo "env = $env" >"$config_dir/miserc.local.toml"
 
-# from ~: a project mise.toml / .miserc.toml in the cwd would join the run
 cd ~
 extra=()
 case "$platform" in
   termux)
-    # [bootstrap.plugins] only takes Git URLs, so link the bundled pkg plugin
     mise plugins link --force pkg "$config_dir/plugins/pkg"
     ;;
   nanopi)
-    # recordings and MariaDB live on the external disk; hdd:init asks, then formats it
     mountpoint -q /mnt/hdd1 || MISE_TASK_RUN_AUTO_INSTALL=false mise run hdd:init
-    extra=(--update) # refresh apt metadata after [bootstrap.files] rewrites the apt sources
+    extra=(--update)
     ;;
   ubuntu)
     extra=(--update)

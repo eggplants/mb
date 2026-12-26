@@ -7,24 +7,18 @@ write_targets.dotfiles = "~/.config/mise/conf.d/windows/mise.windows.toml"
 [tools]
 ripgrep = "latest"
 "aqua:azu/dockerfile-pin" = "latest"
-# uv is the backend for pipx: tools
 uv = "latest"
-# the npm build of the CLI: bw in pwsh/profile.ps1 preloads a client certificate
 node = "latest"
 "npm:@bitwarden/cli" = "latest"
-# setup:claude registers it with Claude Code; it runs bw through dotfiles/bw-mtls/bw.cjs
 "npm:@bitwarden/mcp-server" = "latest"
-# https://github.com/leeguooooo/claude-code-usage-bar/issues/83
 "pipx:claude-statusbar" = "3.53.1"
 
 [bootstrap.packages]
 "winget:Git.Git" = "latest"
 "winget:jdx.mise" = "latest"
 "winget:Microsoft.PowerShell" = "latest"
-# shell and terminal
 "winget:JanDeDobbeleer.OhMyPosh" = "latest"
 "winget:Microsoft.WindowsTerminal" = "latest"
-# development
 "winget:Anthropic.ClaudeCode" = "latest"
 "winget:Docker.DockerDesktop" = "latest"
 "winget:GitHub.cli" = "latest"
@@ -33,7 +27,6 @@ node = "latest"
 "winget:Microsoft.WingetCreate" = "latest"
 "winget:Python.Launcher" = "latest"
 "winget:Python.Python.3.10" = "latest"
-# runtimes
 "winget:Microsoft.DotNet.DesktopRuntime.6" = "latest"
 "winget:Microsoft.VCRedist.2008.x64" = "latest"
 "winget:Microsoft.VCRedist.2008.x86" = "latest"
@@ -46,7 +39,6 @@ node = "latest"
 "winget:Microsoft.VCRedist.2015+.x64" = "latest"
 "winget:Microsoft.VCRedist.2015+.x86" = "latest"
 "winget:Nvidia.PhysX" = "latest"
-# apps
 "winget:Bitwarden.Bitwarden" = "latest"
 "winget:CometNetwork.BitComet" = "latest"
 "winget:CrystalDewWorld.CrystalDiskInfo" = "latest"
@@ -64,11 +56,9 @@ node = "latest"
 "winget:Valve.Steam" = "latest"
 "winget:yt-dlp.FFmpeg" = "latest"
 "winget:yt-dlp.yt-dlp" = "latest"
-# Microsoft Store (msstore source)
-"winget:9P8JQ0JJSTLL" = "latest"  # Kindle
-"winget:XPDM1ZW6815MQM" = "latest"  # VLC
+"winget:9P8JQ0JJSTLL" = "latest"
+"winget:XPDM1ZW6815MQM" = "latest"
 
-# no zsh on Windows; the bash block stays for Git Bash (and Claude Code's Bash tool)
 [bootstrap.mise_shell_activate]
 zsh = false
 

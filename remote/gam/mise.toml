@@ -1,41 +1,20 @@
-# gam (GEEKOM A9 Mega: Ryzen AI Max+ 395, 128 GB unified memory, Radeon 8060S, 2 TB NVMe,
-# Ubuntu 26.10). `mb remote gam` on Ubuntu Desktop ([bootstrap.remote] in
-# conf.d/desktop/mise.desktop.toml) sends this directory there and runs `mise bootstrap` in it. It serves DeepSeek V4.1 Flash 1214 (ISTA-DASLab's build and AtomicChat's
-# uncensored one) with llama.cpp (Vulkan) as an OpenAI- and Anthropic-compatible API on port 8080.
-#
-# Order on the host (`mise bootstrap --help`): the pre-packages hook (prepare.sh), packages, files
-# and system services, [tools], then the bootstrap task (bootstrap.sh). A first run therefore
-# starts llama-server.service before llama.cpp is installed; its Condition*= lines make systemd
-# skip it until bootstrap.sh or llama-model.service starts it.
-
 min_version = "2026.12.12"
 
 [settings]
 minimum_release_age = "7d"
 
 [vars]
-# a build with release binaries (the vX.Y.Z releases have none); b11870+ loads DeepSeek V4.1
 llama_cpp = "b13494"
 huggingface_hub = "2.8.0"
 models_vg = "ubuntu-vg"
 models_lv_size = "1T"
 models_mount = "/srv/models"
-# The models, served on one port and picked by the request's "model" (README.md). Each takes
-# 121 GB of weights in the GTT and a 111 GB Engram table read from the SSD per token, so only
-# one fits: a request for the other unloads it first. The first one loads at start. For each
-# id: <id>_name is the name requests use; <id>_repo and <id>_revision are on Hugging Face;
-# <id>_file is the first shard (llama.cpp opens the others next to it, and llama-model
-# downloads every -0000N-of- shard of this name); <id>_engram is the Engram file passed with
-# --ple, empty when a shard holds it. Files go to models_mount/<repo name>.
 models = "ista uncensored"
-# IQ1_M is the largest build whose weights fit (IQ2_XXS needs 139 GB)
 ista_name = "deepseek-v4.1-flash"
 ista_repo = "ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF"
 ista_revision = "02631ea947c2548e52b520d72a8fe63d43804bf5"
 ista_file = "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00005.gguf"
 ista_engram = "DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf"
-# the refusal direction removed; the weights last changed on 2026-12-15 (later revisions edit
-# the model card only), and shard 3 holds the Engram table
 uncensored_name = "deepseek-v4.1-flash-uncensored"
 uncensored_repo = "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF"
 uncensored_revision = "53e778ae999a352cb352fb1fc05d72d4a47d4abe"
@@ -43,19 +22,12 @@ uncensored_file = "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf"
 uncensored_engram = ""
 port = "8080"
 ctx_size = "131072"
-# extra llama-server arguments, e.g. "--reasoning-effort medium" or "--cache-type-k q8_0"
 extra_args = ""
-# 30 GiB pages_limit: amdgpu maps up to 120 GiB of system memory for the iGPU (GTT); the kernel's
-# default is half of the RAM
 ttm_pages_limit = "31457280"
-# MemTotal is about 61 GiB while the BIOS reserves 64 GiB for the iGPU; llama-server stays off
-# until the reservation is at its minimum (README.md)
 min_memory = "110G"
 
 [env]
 MODELS_MOUNT = "{{ vars.models_mount }}"
-# llama-model.service writes a marker last in each model's directory; the same path is in the
-# units' Condition*= lines
 MODEL_MARKERS = "{% for id in vars.models | split(pat=' ') %}{{ vars.models_mount }}/{{ vars[id ~ '_repo'] | split(pat='/') | last }}/.{{ vars[id ~ '_file'] }}-{{ vars[id ~ '_revision'] }}.complete {% endfor %}"
 TTM_PAGES_LIMIT = "{{ vars.ttm_pages_limit }}"
 MIN_MEMORY = "{{ vars.min_memory }}"
@@ -66,17 +38,13 @@ LLAMA_PORT = "{{ vars.port }}"
 uv = "latest"
 "pipx:huggingface_hub" = "{{ vars.huggingface_hub }}"
 
-# [env] does not reach hooks
 [bootstrap.hooks]
 pre-packages = "bash {{ config_root }}/prepare.sh {{ vars.models_vg }} {{ vars.models_lv_size }}"
 
 [bootstrap.packages]
 "apt:jq" = "latest"
-# llama.cpp's CPU backend (OpenMP)
 "apt:libgomp1" = "latest"
-# llama.cpp's Ubuntu binaries link libssl.so.3; Ubuntu 26.10 ships OpenSSL 4 (libssl.so.4)
 "apt:libssl3t64" = "latest"
-# Vulkan loader and RADV, the driver ggml-vulkan runs on
 "apt:libvulkan1" = "latest"
 "apt:mesa-vulkan-drivers" = "latest"
 "apt:vulkan-tools" = "latest"
@@ -85,11 +53,9 @@ pre-packages = "bash {{ config_root }}/prepare.sh {{ vars.models_vg }} {{ vars.m
 [bootstrap.files."/etc/default/grub.d/90-llama.cfg"]
 template = true
 content = """
-# Written by mise bootstrap (mb: remote/gam/mise.toml); bootstrap.sh runs update-grub after a change.
 GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT ttm.pages_limit={{ vars.ttm_pages_limit }}"
 """
 
-# nofail: a missing volume must not stop the boot
 [bootstrap.files."/etc/fstab"]
 id = "models"
 template = true
@@ -105,7 +71,6 @@ source = "files/llama-server.service"
 template = true
 notify = ["llama-server"]
 
-# the router's presets: one section per model
 [bootstrap.files."/etc/llama-server/models.ini"]
 source = "files/models.ini"
 template = true
@@ -114,8 +79,6 @@ notify = ["llama-server"]
 [bootstrap.directories."/etc/llama-server"]
 mode = "0755"
 
-# A oneshot that runs for an hour or more: a restart would hold mise until it ends, so mise only
-# enables it (it resumes at boot), and bootstrap.sh starts it with --no-block.
 [bootstrap.services.llama-model]
 state = "unchanged"
 enabled = true

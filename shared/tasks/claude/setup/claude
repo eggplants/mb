@@ -2,8 +2,6 @@
 #MISE description="Point Claude Code's statusLine at claude-statusbar and install user-scope plugins, skills and MCP servers, also for mclaude"
 set -euo pipefail
 
-# Windows has a twin, conf.d/windows/tasks/setup/claude.ps1: keep the lists below in step with it.
-# user-scope plugin marketplaces (name=source) and plugins (name@marketplace)
 marketplaces=(
   agent-plugins-for-eggplants=eggplants/agent-plugins
   claude-community=anthropics/claude-plugins-community
@@ -24,28 +22,20 @@ plugins=(
   natural-japanese@natural-japanese
   pstack@cursor-plugins
   yomiyasu@yomiyasu
-  # after eli5 and yomiyasu, its dependencies, so that they are not installed twice
   japanese-oss-handbook@agent-plugins-for-eggplants
 )
-# user-scope MCP servers (name=command), added only when the command is installed; leading
-# VAR=value words go into the server's env, with =~/ standing for $HOME
 mcp_servers=(
-  # the server runs bw with an env that drops NODE_OPTIONS, so bw() cannot preload the client
-  # certificate for bw.egpl.dev; bw.cjs does (dotfiles/bw-mtls)
   'bitwarden=BW_CLI_PATH=~/.config/bw-mtls/bw.cjs mcp-server-bitwarden'
   'trivy=trivy mcp'
 )
-# skills installed into ~/.claude/skills by gh skill (name=repo); update with `gh skill update`
 gh_skills=(
   security-audit=cloudflare/security-audit-skill
 )
 
-# trivy MCP server plugin
 if command -v trivy &>/dev/null && ! trivy plugin info mcp &>/dev/null; then
   trivy plugin install mcp
 fi
 
-# claude-statusbar
 cmd="$(jq -r '.statusLine.command // ""' ~/.claude/settings.json 2>/dev/null || :)"
 cmd="${cmd%% *}"
 if ! [[ "$cmd" =~ (claude-statusbar|/cs)$ ]] || ! command -v "$cmd" &>/dev/null; then
@@ -63,7 +53,6 @@ if [[ "$(jq -c '.statusLine' "$dst" 2>/dev/null || :)" != "$line" ]]; then
   mv "$tmp" "$dst"
 fi
 
-# skills that were dotfiles and are now plugins (e.g. commit): mise leaves their links behind
 for f in ~/.claude/skills/*/SKILL.md; do
   if [[ -L $f && ! -e $f && "$(readlink "$f")" == ~/.config/mise/dotfiles/* ]]; then
     rm "$f"
@@ -71,7 +60,6 @@ for f in ~/.claude/skills/*/SKILL.md; do
   fi
 done
 
-# gh skills, before they are linked into ~/.mclaude below
 for s in "${gh_skills[@]}"; do
   [[ -e ~/.claude/skills/${s%%=*} ]] && continue
   if gh auth status &>/dev/null; then
@@ -81,8 +69,6 @@ for s in "${gh_skills[@]}"; do
   fi
 done
 
-# ~/.claude skills and commands that tools install there (claude-statusbar etc.), linked into
-# ~/.mclaude; synced/ belongs to the logged-in account
 for d in skills commands; do
   mkdir -p ~/.mclaude/"$d"
   for f in ~/.mclaude/"$d"/*; do
@@ -98,7 +84,6 @@ for d in skills commands; do
   done
 done
 
-# plugins, for claude (default config dir) and mclaude (CLAUDE_CONFIG_DIR=~/.mclaude)
 for dir in '' ~/.mclaude; do
   c=(env ${dir:+CLAUDE_CONFIG_DIR="$dir"} claude)
   have="$("${c[@]}" plugin marketplace list --json | jq -r '.[].name')"
@@ -113,7 +98,6 @@ for dir in '' ~/.mclaude; do
     read -ra cmd <<<"${s#*=}"
     add=(mcp add --scope user "${s%%=*}")
     while [[ ${cmd[0]} =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; do
-      # --env=, not -e: the variadic -e would also take the words after it
       add+=("--env=${cmd[0]/=\~\//=$HOME/}")
       cmd=("${cmd[@]:1}")
     done

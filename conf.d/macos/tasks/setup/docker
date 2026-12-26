@@ -13,12 +13,10 @@ if ! jq -e --arg d "$plugins_dir" '.cliPluginsExtraDirs // [] | index($d)' "$con
   mv "$tmp" "$config"
 fi
 
-# ~/.docker/cli-plugins wins over cliPluginsExtraDirs; drop OrbStack's links.
 for link in ~/.docker/cli-plugins/*; do
   [[ -L "$link" && "$(readlink "$link")" == /Applications/OrbStack.app/* ]] && rm "$link"
 done
 
-# colima creates the context on start; the colima service may still be booting.
 for _ in {1..60}; do
   docker context inspect colima &>/dev/null && break
   sleep 2

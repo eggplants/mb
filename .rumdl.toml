@@ -1,8 +1,5 @@
-# rumdl (Markdown formatter and linter): `mise run format` / `mise run lint` from the repo root.
 [global]
-# READMEs keep each paragraph on one line
 disable = ["MD013"]
 
 [MD033]
-# README.md folds the NanoPi section
 allowed-elements = ["details", "summary"]

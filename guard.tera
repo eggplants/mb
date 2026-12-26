@@ -1,8 +1,3 @@
-{#- mise-bootstrap guard, rendered by [bootstrap.files] and [dotfiles] in config.toml.
-    Renders empty when the env selection is one of the allowed lists AND is meant for this
-    host; otherwise throw() stops mise before it changes anything.
-    The host tests mirror tasks/host/check(.ps1), bootstrap.sh and bootstrap.ps1 (ci/check.sh
-    compares them). On Windows only the [dotfiles] copy runs it ([bootstrap.files] is Unix-only). -#}
 {%- if mise_env is defined -%}{%- set sel = mise_env | join(sep=",") -%}{%- else -%}{%- set sel = "" -%}{%- endif -%}
 {%- if sel == "macos" -%}{%- set want = "macos" -%}
 {%- elif sel == "termux" -%}{%- set want = "termux" -%}

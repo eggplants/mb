@@ -1,6 +1,3 @@
-# docker-default (https://github.com/moby/profiles/blob/main/apparmor/template.go) for the denpa
-# container, except that /sys/firmware may be read: Rockchip MPP reads the SoC name from
-# /proc/device-tree/compatible (= /sys/firmware/devicetree/base/compatible).
 abi <abi/3.0>,
 #include <tunables/global>
 

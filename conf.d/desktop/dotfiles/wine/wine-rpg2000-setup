@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# First-login Wine prefix + RPG Maker 2000 RTP setup (XDG autostart).
 set -euo pipefail
 
 done_flag="$HOME/.local/share/.wine-rpg2000-done"

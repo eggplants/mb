@@ -1,6 +1,3 @@
-# Tools shared by the two workstations: included by conf.d/macos and conf.d/ubuntu.
-# Only [tools] here (ci/check.sh enforces it); the including module's own entries win, and
-# `mise use -g` writes into the module, never into this file.
 [tools]
 ruby = "latest"
 node = "latest"
@@ -17,6 +14,5 @@ trivy = "latest"
 yt-dlp = "latest"
 "aqua:azu/dockerfile-pin" = "latest"
 "github:eggplants/dev-null-tui" = "latest"
-# https://github.com/leeguooooo/claude-code-usage-bar/issues/83
 "pipx:claude-statusbar" = "3.53.1"
 "pipx:internetarchive" = "latest"

@@ -4,16 +4,13 @@ include = ["../../shared/workstation-tools.toml"]
 minimum_release_age = "7d"
 experimental = true
 idiomatic_version_file_enable_tools = []
-# `mise use -g`, `mise bootstrap packages use -g` and `mise dot add` write here, not into config.toml
 write_targets.tools = "~/.config/mise/conf.d/macos/mise.macos.toml"
 write_targets.packages = "~/.config/mise/conf.d/macos/mise.macos.toml"
 write_targets.dotfiles = "~/.config/mise/conf.d/macos/mise.macos.toml"
 
 [tools]
-# runtimes
 python = "3.15.2"
 java = "latest"
-# CLIs
 aws-cli = "latest"
 cloc = "latest"
 cmake = "latest"
@@ -34,12 +31,10 @@ yq = "latest"
 "github:schpet/linear-cli" = "latest"
 "pipx:claude-statusbar" = "3.53.3"
 
-# Casks installed by Homebrew count as installed; take over identical apps.
 [bootstrap.brew]
 adopt = true
 
 [bootstrap.packages]
-# formulae without a macOS build in the mise registry, libraries, and GNU tools
 "brew:binutils" = "latest"
 "brew:bison" = "latest"
 "brew:cairo" = "latest"
@@ -86,7 +81,6 @@ adopt = true
 "brew:wget" = "latest"
 "brew:whois" = "latest"
 "brew:zstd" = "latest"
-# apps and fonts
 "brew-cask:1password" = "latest"
 "brew-cask:1password-cli" = "latest"
 "brew-cask:android-commandlinetools" = "latest"
@@ -107,22 +101,19 @@ adopt = true
 "brew-cask:slack" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:vlc" = "latest"
-# Mac App Store (needs `mas` from [tools]: the first run on a new Mac skips these)
-"mas:682658836" = "latest"  # GarageBand
-"mas:408981434" = "latest"  # iMovie
-"mas:409183694" = "latest"  # Keynote
-"mas:409203825" = "latest"  # Numbers
-"mas:490179405" = "latest"  # Okta Verify
-"mas:409201541" = "latest"  # Pages
-"mas:6757801838" = "latest"  # RunCatNeo
-"mas:1475387142" = "latest"  # Tailscale
-"mas:497799835" = "latest"  # Xcode
+"mas:682658836" = "latest"
+"mas:408981434" = "latest"
+"mas:409183694" = "latest"
+"mas:409203825" = "latest"
+"mas:490179405" = "latest"
+"mas:409201541" = "latest"
+"mas:6757801838" = "latest"
+"mas:1475387142" = "latest"
+"mas:497799835" = "latest"
 
 [bootstrap.user]
 login_shell = "/bin/zsh"
 
-# Replaces `brew services start colima`. colima/lima come from [tools]; the
-# docker CLI (needed for the `colima` context) comes from the Homebrew prefix.
 [bootstrap.services.colima]
 scope = "user"
 description = "Colima container runtime"
@@ -133,7 +124,6 @@ restart = "on-failure"
 requires_tools = true
 
 [bootstrap.hooks]
-# Stop the Homebrew-managed colima LaunchAgent before mise's own one starts.
 post-tools = "bash {{ config_root }}/scripts/stop-brew-colima.sh"
 
 [dotfiles]

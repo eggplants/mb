@@ -2,11 +2,8 @@
 *.save
 *.deb
 .DS_Store
-# rumdl's cache (`mise run lint` / `mise run format`)
 .rumdl_cache/
-# per machine (written by bootstrap.sh), never committed
 miserc.local.toml
 miserc.local.toml.bak.*
 *.local.toml
-# Arcane's encryption key (written by the NanoPi's pre-packages hook)
 compose/arcane/.env

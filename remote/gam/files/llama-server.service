@@ -1,21 +1,12 @@
 {%- set bin = env.HOME ~ "/.local/share/mise/installs/github-ggml-org-llama-cpp/" ~ vars.llama_cpp -%}
-# Written by mise bootstrap (mb: remote/gam/files/llama-server.service).
-# OpenAI- (/v1/chat/completions, /v1/responses) and Anthropic-compatible (/v1/messages) API, in
-# router mode: the request's "model" picks a section of /etc/llama-server/models.ini.
 [Unit]
 Description=llama.cpp server for {% for id in vars.models | split(pat=" ") %}{% if not loop.first %}, {% endif %}{{ vars[id ~ "_name"] }}{% endfor %}
 Documentation=https://github.com/ggml-org/llama.cpp/tree/master/tools/server
 Wants=network-online.target
 After=network-online.target
 RequiresMountsFor={{ vars.models_mount }}
-# a router that keeps failing (no GPU for --device, say) stops after three starts an hour; a
-# model that fails to load does not restart the unit. prepare.sh clears the limit on each
-# `mise bootstrap`
 StartLimitIntervalSec=1h
 StartLimitBurst=3
-# skipped, not failed, until each of these holds: the weights do not fit while the BIOS reserves
-# 64 GiB for the iGPU, llama.cpp comes after the services step on a first run, llama-model.service
-# writes each model's marker last, and bootstrap.sh writes the API key
 ConditionMemory=>={{ vars.min_memory }}
 ConditionPathExists={{ bin }}/llama-server
 {%- for id in vars.models | split(pat=" ") %}
@@ -27,19 +18,10 @@ ConditionPathExists=/etc/llama-server/api-keys
 [Service]
 User={{ env.USER }}
 Group={{ env.USER }}
-# /dev/dri/renderD128 is root:render
 SupplementaryGroups=render
-# Mesa's shader cache
 Environment=XDG_CACHE_HOME=%C/llama-server
 CacheDirectory=llama-server
-# At boot, multi-user.target can come before amdgpu registers the GPU, and llama.cpp looks for
-# Vulkan devices only once at start: wait for udev, which loads amdgpu
 ExecStartPre=-/usr/bin/udevadm settle --timeout=60
-# The router itself loads no model. --models-max 1: a request for another model waits until the
-# loaded one has exited. The children inherit the other arguments: the Engram table
-# (per_layer_token_embd) stays on the SSD, and --lazy-mode reads only the rows each token needs;
-# --device makes a missing GPU fail rather than run on the CPU. Sampling follows DeepSeek's
-# recommendation for V4.1 (temperature 1.0, top_p 1.0).
 ExecStart={{ bin }}/llama-server \
   --models-preset /etc/llama-server/models.ini --models-max 1 \
   --load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU \
@@ -49,9 +31,7 @@ ExecStart={{ bin }}/llama-server \
   --api-key-file /etc/llama-server/api-keys --metrics {{ vars.extra_args }}
 Restart=on-failure
 RestartSec=30s
-# the children get stop-timeout (models.ini) each
 TimeoutStopSec=90s
-# Only llama.cpp's own directory is visible under /home
 TemporaryFileSystem=/home:ro
 BindReadOnlyPaths={{ bin }}
 ProtectSystem=strict

@@ -16,7 +16,6 @@ body='{
   }}],
   "reasoning_effort": "low"
 }'
-# the key goes over stdin as a curl config line, which keeps it out of the process list
 printf 'header = "Authorization: Bearer %s"\n' "$key" |
   curl -fsS --config - -H 'Content-Type: application/json' -d "$body" "$api/v1/chat/completions" |
   jq '{tool_calls: .choices[0].message.tool_calls, finish_reason: .choices[0].finish_reason,

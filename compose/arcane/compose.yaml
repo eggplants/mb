@@ -1,6 +1,3 @@
-# Arcane (https://getarcane.app/docs/get-started/installation): deploys compose/denpa by Git sync.
-# mise brings it up ([bootstrap.compose.arcane] in conf.d/nanopi) with pull = missing, so Arcane
-# updates its own :latest image (Updates → Update All) and mise leaves that image alone.
 name: arcane
 services:
   arcane:
@@ -10,14 +7,7 @@ services:
     cgroup: host
     environment:
       ARCANE_APP_URL: https://arcane.npi01.home.arpa
-      # Encrypts the stored secrets (Git credentials, the Git sync's AGENT_PAIR_TOKEN); losing it
-      # loses them. Written once by the NanoPi's pre-packages hook.
       ARCANE_ENCRYPTION_KEY: "${ARCANE_ENCRYPTION_KEY:?compose/arcane/.env must set ARCANE_ENCRYPTION_KEY}"
-      # Projects (the Git sync's checkout) stay in arcane-data, at /app/data/projects; denpa
-      # uses only absolute bind mounts and named volumes, so no host path is needed.
-    # Listens on the host's 3552, so the NanoPi's firewall ([bootstrap.linux.firewall]) covers it
-    # (it would not see a published port). genkan (compose/denpa) serves it at
-    # https://arcane.npi01.home.arpa. Arcane has the Docker socket, so never forward this port.
     network_mode: host
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

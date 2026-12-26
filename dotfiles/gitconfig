@@ -1,7 +1,3 @@
-# ~/.gitconfig — managed by mise dotfiles (~/.config/mise/dotfiles/gitconfig)
-# user.email, user.signingkey and gpg.program (the absolute path of gpg) are written
-# to ~/.gitconfig.local by the setup:git task.
-
 [user]
 	name = eggplants
 [commit]

@@ -18,8 +18,6 @@ autoinstall:
       name: lvm
       sizing-policy: all
       encrypt: false
-      # encrypt: true
-      # password: "CHANGE_ME_LUKS_PASSPHRASE" # change with plain password
 
   identity:
     realname: "eggplants"
@@ -46,7 +44,6 @@ autoinstall:
 
 
   shutdown: reboot
-  # After the first login, run: ~/.config/mise/docs/bootstrap.sh
   late-commands:
     - curtin in-target -- apt-get update -y
     - curtin in-target -- apt-get install -y ca-certificates curl git

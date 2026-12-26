@@ -8,18 +8,12 @@ write_targets.dotfiles = "~/.config/mise/conf.d/termux/mise.termux.toml"
 
 [tools]
 "cargo:termscp" = "latest"
-# built with go from pkg (golang); the prebuilt linux binary targets glibc
 "go:github.com/azu/dockerfile-pin" = "latest"
-# the prebuilt linux binary resolves DNS via /etc/resolv.conf, which Android lacks
 "go:github.com/eggplants/dev-null-tui/cmd/dn" = "latest"
-# runs on pkg's nodejs-lts; bw() in dotfiles/zshrc preloads a client certificate
 "npm:@bitwarden/cli" = "latest"
-# setup:claude registers it with Claude Code; it runs bw through dotfiles/bw-mtls/bw.cjs
 "npm:@bitwarden/mcp-server" = "latest"
-# https://github.com/leeguooooo/claude-code-usage-bar/issues/83
 "pipx:claude-statusbar" = "3.53.1"
 
-# "pkg:" is the Termux package manager plugin in plugins/pkg (repo root), linked by bootstrap.sh
 [bootstrap.packages]
 "pkg:android-tools" = "latest"
 "pkg:ca-certificates" = "latest"
@@ -30,7 +24,6 @@ write_targets.dotfiles = "~/.config/mise/conf.d/termux/mise.termux.toml"
 "pkg:git" = "latest"
 "pkg:gnupg" = "latest"
 "pkg:glibc-repo" = "latest"
-# glibc loader and patchelf for the linux-arm64 claude binary (setup:claude-code)
 "pkg:glibc-runner" = "latest"
 "pkg:golang" = "latest"
 "pkg:gh" = "latest"
@@ -39,7 +32,6 @@ write_targets.dotfiles = "~/.config/mise/conf.d/termux/mise.termux.toml"
 "pkg:jq" = "latest"
 "pkg:make" = "latest"
 "pkg:nano" = "latest"
-# node for npm:@bitwarden/cli (it needs 22 or later); openssl for setup:bitwarden
 "pkg:nodejs-lts" = "latest"
 "pkg:openssl-tool" = "latest"
 "pkg:patchelf-glibc" = "latest"

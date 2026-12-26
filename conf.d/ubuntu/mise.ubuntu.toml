@@ -1,13 +1,8 @@
-# Ubuntu (amd64), headless part. Loads after conf.d/linux (apt base, Docker repository key,
-# login shell); conf.d/desktop is an add-on that loads after this one.
-
-# ruby, node, go, rust, uv, claude, gh, glab, jq, pinact, ripgrep, yt-dlp, dockerfile-pin and claude-statusbar
 include = ["../../shared/workstation-tools.toml"]
 
 [settings]
 minimum_release_age = "7d"
 ruby.compile = false
-# `mise use -g`, `mise bootstrap packages use -g` and `mise dot add` write here, not into config.toml
 write_targets.tools = "~/.config/mise/conf.d/ubuntu/mise.ubuntu.toml"
 write_targets.packages = "~/.config/mise/conf.d/ubuntu/mise.ubuntu.toml"
 write_targets.dotfiles = "~/.config/mise/conf.d/ubuntu/mise.ubuntu.toml"
@@ -17,9 +12,7 @@ python = "latest"
 java = "21"
 maven = "latest"
 "pipx:getjmanga" = "latest"
-# the npm build, not the standalone binary: bw() in dotfiles/zshrc preloads a client certificate
 "npm:@bitwarden/cli" = "latest"
-# setup:claude registers it with Claude Code; it runs bw through dotfiles/bw-mtls/bw.cjs
 "npm:@bitwarden/mcp-server" = "latest"
 
 [bootstrap.packages]

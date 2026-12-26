@@ -1,7 +1,3 @@
-# Sign a script with a new self-signed code-signing certificate (trusted as a CurrentUser root),
-# for execution policies that require signed scripts. On PATH via pwsh/profile.ps1.
-#   Sign.ps1 -Description <certificate name> -ScriptFile <script>
-# https://qiita.com/Morichan/items/f8b4bcdcde8e188058c9
 Param(
   [parameter(mandatory = $true)][String]$Description,
   [parameter(mandatory = $true)][String]$ScriptFile

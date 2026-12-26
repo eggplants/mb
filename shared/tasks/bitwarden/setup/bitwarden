@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="Point the bw CLI at bw.egpl.dev and import its client certificate from ~/.bw.p12"
-# Windows has a twin, conf.d/windows/tasks/setup/bitwarden.ps1. Not on macOS.
 #MISE raw=true
 set -euo pipefail
 
 server=https://bw.egpl.dev
 p12=~/.bw.p12
-# cert.pem and key.pem for the bw CLI (dotfiles/bw-mtls/preload.cjs), and what the last import
-# put into the system store, so that a renewed .p12 replaces it
 dir=~/.config/bw-mtls
 
-# bw keeps its data per server and refuses to switch while logged in to another one
 if command -v bw >/dev/null && [[ "$(bw config server 2>/dev/null)" != "$server" ]]; then
   bw config server "$server" >/dev/null ||
     echo "setup:bitwarden: bw is logged in to another server; run \`bw logout\`, then re-run" >&2
@@ -31,7 +27,6 @@ if [[ ! -t 0 ]]; then
 fi
 read -rsp 'setup:bitwarden: password of ~/.bw.p12: ' BW_P12_PASSWORD </dev/tty
 echo
-# openssl reads it from the environment, which other users cannot see (unlike its arguments)
 export BW_P12_PASSWORD
 
 install -d -m 700 "$dir"
@@ -43,24 +38,18 @@ fi
 (umask 077 && openssl pkcs12 -in "$p12" -passin env:BW_P12_PASSWORD -nocerts -noenc -out "$dir/key.pem.new" 2>/dev/null)
 mv "$dir/cert.pem.new" "$dir/cert.pem"
 mv "$dir/key.pem.new" "$dir/key.pem"
-# the .p12's friendly name, from the bag attributes openssl writes above the certificate
 name="$(sed -n 's/^ *friendlyName: //p' "$dir/cert.pem" | head -1)"
 
-# the browsers and the desktop app take the certificate from the system store
 case $OSTYPE in
   linux-android)
-    # Termux: the Bitwarden app takes the .p12 in its own server settings
     ;;
   linux*)
-    # Chrome and the Bitwarden deb (Electron) share this NSS database; Firefox has its own
     if command -v pk12util >/dev/null; then
       db="sql:$HOME/.pki/nssdb"
       if [[ ! -f ~/.pki/nssdb/cert9.db ]]; then
         install -d -m 700 ~/.pki/nssdb
         certutil -N -d "$db" --empty-password
       fi
-      # NSS names the certificate after the friendly name: drop the last import and any
-      # earlier one of the same name, key included
       for old in "$(cat "$dir/nssdb.nickname" 2>/dev/null)" "$name"; do
         [[ -z $old ]] || certutil -F -d "$db" -n "$old" 2>/dev/null || certutil -D -d "$db" -n "$old" 2>/dev/null || true
       done

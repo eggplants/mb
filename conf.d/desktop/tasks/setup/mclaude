@@ -2,33 +2,19 @@
 #MISE description="Point mclaude (CLAUDE_CONFIG_DIR=~/.mclaude) at the local llama-server on gam.home.arpa"
 set -euo pipefail
 
-# mclaude is the work account on macOS; on Ubuntu Desktop it is the local LLM instead. Only the
-# values below are merged into ~/.mclaude/settings.json. The API key stays out of the repo:
-# apiKeyHelper fetches it over ssh with gam:api-key (tasks/gam/api-key), and Claude Code sends it
-# as Authorization: Bearer, which llama-server checks. The helper runs in the session's folder,
-# whose own mise config could change the env list or be untrusted, so it runs mise from ~.
 helper='cd ~ && mise run gam:api-key'
 model=deepseek-v4.1-flash-uncensored
-# model=deepseek-v4.1-flash
 vars=(
   ANTHROPIC_BASE_URL=http://gam.home.arpa:8080
-  # the key does not change, so run apiKeyHelper at startup (and on a 401) only, not every
-  # 5 minutes: 24 hours
   CLAUDE_CODE_API_KEY_HELPER_TTL_MS=86400000
-  # llama-server runs in router mode and loads whichever model a request names; every tier
-  # names the same one, so that requests do not swap models
   "ANTHROPIC_MODEL=$model"
   "ANTHROPIC_DEFAULT_FABLE_MODEL=$model"
   "ANTHROPIC_DEFAULT_OPUS_MODEL=$model"
   "ANTHROPIC_DEFAULT_SONNET_MODEL=$model"
   "ANTHROPIC_DEFAULT_HAIKU_MODEL=$model"
   "CLAUDE_CODE_SUBAGENT_MODEL=$model"
-  # the model's --ctx-size; Claude Code does not know the model and would assume another window
   CLAUDE_CODE_MAX_CONTEXT_TOKENS=131072
-  # the billing line in the system prompt differs between requests, so llama-server could not
-  # reuse its cached prompt
   CLAUDE_CODE_ATTRIBUTION_HEADER=0
-  # no Anthropic account behind this profile: no telemetry, error reports or autoupdater
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 )
 
@@ -36,7 +22,6 @@ want="$(printf '%s\n' "${vars[@]}" | jq -Rn '[inputs | capture("^(?<key>[^=]+)=(
 dst=~/.mclaude/settings.json
 mkdir -p "${dst%/*}"
 [[ -s $dst ]] || echo '{}' >"$dst"
-# merge key by key: Claude Code and setup:claude also write this file
 if ! jq -e --argjson want "$want" --arg helper "$helper" \
   '(.env // {}) as $e | all($want | to_entries[]; $e[.key] == .value) and .apiKeyHelper == $helper' \
   "$dst" >/dev/null; then
@@ -45,7 +30,6 @@ if ! jq -e --argjson want "$want" --arg helper "$helper" \
   mv "$tmp" "$dst"
 fi
 
-# an API key set by hand outranks apiKeyHelper
 if jq -e '.env.ANTHROPIC_AUTH_TOKEN // .env.ANTHROPIC_API_KEY // empty' "$dst" >/dev/null; then
   echo "setup:mclaude: remove ANTHROPIC_AUTH_TOKEN / ANTHROPIC_API_KEY from .env in $dst, or apiKeyHelper is not used" >&2
 fi

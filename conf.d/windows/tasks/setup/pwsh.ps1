@@ -1,7 +1,4 @@
 #MISE description="Install the PowerShell modules and load conf.d/windows/pwsh/profile.ps1 from $PROFILE"
-# PowerShell 7 (pwsh) only. $PROFILE lives under Documents, which OneDrive may move, so this
-# writes a one-line loader there instead of declaring a [dotfiles] target; the profile itself
-# stays in the repo, and anything else in $PROFILE stays machine-local.
 $ErrorActionPreference = 'Stop'
 
 foreach ($m in 'PSColors') {

@@ -1,9 +1,5 @@
 #MISE description="Fail unless this machine's env selection (miserc.local.toml) is valid and matches this host"
 #MISE hide=true
-# The Windows twin of tasks/host/check: on Windows mise runs this file as host:check and drops
-# the bash script; elsewhere this file is not executable, so it is no task there (keep it so).
-# `--detect` prints this host's platform. The host tests mirror tasks/host/check, guard.tera,
-# bootstrap.sh and bootstrap.ps1 (ci/check.sh compares them).
 $ErrorActionPreference = 'Stop'
 if ($env:OS -eq 'Windows_NT') {
   $hostPlatform = 'windows'

@@ -10,9 +10,8 @@ services:
       - caddy-data:/data
     networks:
       genkan:
-        ipv4_address: 172.30.0.2 # denpa's TRUSTED_PROXIES
+        ipv4_address: 172.30.0.2
     ports:
-      # IPv4 only
       - "0.0.0.0:80:80"
       - "0.0.0.0:443:443"
     labels:
@@ -97,4 +96,4 @@ networks:
       config:
         - subnet: 172.30.0.0/24
           gateway: 172.30.0.1
-          ip_range: 172.30.0.128/25 # keeps 172.30.0.2 free for genkan
+          ip_range: 172.30.0.128/25

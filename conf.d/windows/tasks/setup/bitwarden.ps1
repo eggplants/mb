@@ -1,15 +1,11 @@
 #MISE description="Point the bw CLI at bw.egpl.dev and import its client certificate from ~/.bw.p12"
 #MISE raw=true
-# Windows twin of shared/tasks/bitwarden/setup/bitwarden (bash). The certificate goes into the
-# user's store (CurrentUser\My), where Chrome, Edge and the desktop app look for it; cert.pem and
-# key.pem are for the bw CLI (dotfiles/bw-mtls/preload.cjs, bw in pwsh/profile.ps1).
 $ErrorActionPreference = 'Stop'
 
 $server = 'https://bw.egpl.dev'
 $p12 = Join-Path $HOME '.bw.p12'
 $dir = Join-Path $HOME '.config\bw-mtls'
 
-# bw keeps its data per server and refuses to switch while logged in to another one
 if (Get-Command bw -ErrorAction SilentlyContinue) {
   if ((& bw config server 2>$null) -ne $server) {
     & bw config server $server | Out-Null
@@ -31,7 +27,6 @@ if ([Console]::IsInputRedirected) {
   exit 0
 }
 
-# OpenSSL 3 from Git for Windows, as setup:gpg uses its gpg
 $git = Split-Path (Split-Path (Get-Command git).Source)
 $openssl = 'mingw64\bin\openssl.exe', 'usr\bin\openssl.exe' |
   ForEach-Object { Join-Path $git $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -41,7 +36,6 @@ $pw = Read-Host 'setup:bitwarden: password of ~/.bw.p12' -AsSecureString
 New-Item -ItemType Directory -Force $dir | Out-Null
 $certNew = Join-Path $dir 'cert.pem.new'
 $keyNew = Join-Path $dir 'key.pem.new'
-# openssl reads it from the environment of this process, not from its arguments
 $env:BW_P12_PASSWORD = [Net.NetworkCredential]::new('', $pw).Password
 try {
   & $openssl pkcs12 -in $p12 -passin env:BW_P12_PASSWORD -clcerts -nokeys -out $certNew 2>$null
@@ -57,7 +51,6 @@ try {
 Move-Item -Force $certNew (Join-Path $dir 'cert.pem')
 Move-Item -Force $keyNew (Join-Path $dir 'key.pem')
 
-# the last import, which a renewed .p12 replaces, goes with its key
 $last = Join-Path $dir 'store.thumbprint'
 if (Test-Path $last) {
   Remove-Item -ErrorAction SilentlyContinue -DeleteKey "Cert:\CurrentUser\My\$((Get-Content $last -Raw).Trim())"

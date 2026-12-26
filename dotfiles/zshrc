@@ -1,7 +1,3 @@
-# ~/.zshrc — managed by mise dotfiles (~/.config/mise/dotfiles/zshrc)
-# One file for every machine: platform-specific lines check $OSTYPE or whether a path exists.
-
-# PATH: on macOS /etc/zprofile (path_helper) reorders PATH for login shells, so re-prepend
 typeset -U path PATH
 if [[ $OSTYPE == darwin* ]]; then
   path=("$HOME/.local/bin" /opt/homebrew/bin /opt/homebrew/sbin $path)
@@ -9,22 +5,18 @@ if [[ $OSTYPE == darwin* ]]; then
 fi
 [[ -d $HOME/.lmstudio/bin ]] && path+=("$HOME/.lmstudio/bin")
 
-# history
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
 SAVEHIST=100000
 setopt appendhistory extendedhistory histignoredups sharehistory
 
-# options
 setopt correct autocd nolistbeep aliasfuncdef
 setopt extendedglob interactivecomments prompt_subst
 unsetopt nomatch
 
-# colors
 export LSCOLORS=gxfxcxdxbxegedabagacag
 export LS_COLORS='di=36;40:ln=35;40:so=32;40:pi=33;40:ex=31;40:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;46'
 
-# completion (the plugins are cloned by [bootstrap.repos] in config.toml)
 _zplug="$HOME/.local/share/zsh/plugins"
 [[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 [[ -d $_zplug/zsh-completions/src ]] && fpath=("$_zplug/zsh-completions/src" $fpath)
@@ -34,18 +26,12 @@ zstyle ':completion:*:default' list-colors "${(s.:.)LS_COLORS}"
 
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-# aliases
 alias ll='ls -lGF --color=auto'
 alias ls='ls -GF --color=auto'
-# mclaude: a second Claude Code profile; the work account on macOS, the local llama-server on
-# gam.home.arpa on Ubuntu Desktop (setup:mclaude in conf.d/desktop)
 alias mclaude='CLAUDE_CONFIG_DIR=~/.mclaude claude'
-# Ubuntu Desktop: font-noaa.conf comes from conf.d/desktop
 [[ -r $HOME/.config/wine/font-noaa.conf ]] &&
   alias wine-rpg='FONTCONFIG_FILE="$HOME/.config/wine/font-noaa.conf" wine'
 
-# bw: bw.egpl.dev wants a client certificate, which the bw CLI cannot present by itself; the
-# preload hands it the one setup:bitwarden extracted from ~/.bw.p12 (dotfiles/bw-mtls)
 bw() {
   if [[ -r $HOME/.config/bw-mtls/key.pem && -r $HOME/.config/bw-mtls/preload.cjs ]]; then
     NODE_OPTIONS="--require $HOME/.config/bw-mtls/preload.cjs${NODE_OPTIONS:+ $NODE_OPTIONS}" command bw "$@"
@@ -54,10 +40,6 @@ bw() {
   fi
 }
 
-# mb = `mise bootstrap` for this machine. Runs from ~ (a project .miserc.toml in the cwd would
-# replace the env list) and refuses whatever would replace or tear down the pinned platform.
-# A shell started from an older zshrc still has `alias mb='mise bootstrap'`; re-sourcing this
-# file would then define mise() and bootstrap() here instead of mb() (aliasfuncdef).
 unalias mb 2>/dev/null
 mb() {
   if [[ -n ${MISE_ENV+x}${MISE_PROFILE+x}${MISE_ENVIRONMENT+x} ]]; then
@@ -66,15 +48,12 @@ mb() {
   fi
   local a f
   for a in "$@"; do
-    # the short flags of a group (-nE) up to -C or -j, which take the rest as their value
     f=
     [[ $a == -[^-]* ]] && f=${${a#-}%%[Cj]*}
-    # -E/--env and its hidden alias -P/--profile
     if [[ $f == *[EP]* || $a == --env || $a == --env=* || $a == --profile || $a == --profile=* ]]; then
       print -u2 "mb: do not pass $a; the env list lives in ~/.config/mise/miserc.local.toml"
       return 1
     fi
-    # -C/--cd: another directory would add its project config to the run
     if [[ $a == --cd || $a == --cd=* || ( $a == -[^-]* && ${a#-} == "$f"C* ) ]]; then
       print -u2 "mb: do not pass $a; mb runs mise from ~, and another directory would add its project config"
       return 1
@@ -89,11 +68,8 @@ mb() {
   (cd ~ && mise bootstrap "$@")
 }
 
-# mise
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 
-# GPG SSH agent, where the platform module deploys ~/.gnupg/gpg-agent.conf (macOS, Termux,
-# Ubuntu; not the NanoPi, where it would replace a forwarded SSH agent) and gnupg is installed
 if [[ -f $HOME/.gnupg/gpg-agent.conf ]] && (( $+commands[gpgconf] )); then
   unset SSH_AGENT_PID
   if [ "${gnupg_SSH_AUTH_SOCK_by:-0}" -ne $$ ]; then
@@ -103,7 +79,6 @@ if [[ -f $HOME/.gnupg/gpg-agent.conf ]] && (( $+commands[gpgconf] )); then
   gpg-connect-agent updatestartuptty /bye >/dev/null
 fi
 
-# plugins (missing ones are skipped)
 if [[ -d "$_zplug/pure" ]]; then
   fpath+=("$_zplug/pure")
   autoload -U promptinit && promptinit && prompt pure
@@ -125,10 +100,8 @@ else
   bindkey '^[[B' down-line-or-search
 fi
 
-# machine-local additions that do not belong in the repo
 for _f in "$HOME"/.zshrc.d/*.zsh(N); do source "$_f"; done
 unset _f
 
-# Vite+ bin (https://viteplus.dev)
 [[ ! -f "$HOME/.config/vite-plus/env" ]] || . "$HOME/.config/vite-plus/env"
 [[ ! -f "$HOME/.vite-plus/env" ]] || . "$HOME/.vite-plus/env"
