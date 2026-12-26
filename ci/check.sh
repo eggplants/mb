@@ -39,22 +39,24 @@ for f in conf.d/*/*.toml; do
   [[ "$f" == "conf.d/$m/mise.$m.toml" ]] || fail "$f: a module folder holds only mise.$m.toml"
 done
 
-# 3. Package managers stay in the modules of their platform; shared/*.toml hold [tools] only.
-check_only() { # <pattern> <allowed module folders...>
-  local pat="$1" f
+# 3. Package managers stay in the modules of their platform, or in the project of a remote host
+#    (remote/<host>/, sent there by `mise bootstrap remote`); shared/*.toml hold [tools] only.
+check_only() { # <pattern> <allowed folders, from the repo root...>
+  local pat="$1" f dirs
   shift
+  dirs="$(
+    IFS='|'
+    echo "$*"
+  )"
   while read -r f; do fail "$pat in $f"; done < <(
-    grep -rlE "$pat" --include='*.toml' . | grep -vE "^\./conf\.d/($(
-      IFS='|'
-      echo "$*"
-    ))/" || true
+    grep -rlE "$pat" --include='*.toml' . | grep -vE "^\./(${dirs//./\\.})/" || true
   )
 }
-check_only '^"brew(-cask)?:|^"mas:' macos
-check_only '^"apt:' linux ubuntu desktop nanopi
-check_only '^"flatpak(-user)?:' desktop
-check_only '^"pkg:' termux
-check_only '^"winget:' windows
+check_only '^"brew(-cask)?:|^"mas:' conf.d/macos
+check_only '^"apt:' conf.d/linux conf.d/ubuntu conf.d/desktop conf.d/nanopi remote/gam
+check_only '^"flatpak(-user)?:' conf.d/desktop
+check_only '^"pkg:' conf.d/termux
+check_only '^"winget:' conf.d/windows
 if compgen -G 'shared/*.toml' >/dev/null; then
   while read -r f; do fail "shared/ may only hold [tools]: $f"; done < <(grep -HE '^\[' shared/*.toml | grep -v ':\[tools\]$' || true)
 fi

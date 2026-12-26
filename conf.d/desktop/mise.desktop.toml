@@ -57,6 +57,16 @@ description = "TiMidity++ ALSA MIDI sequencer"
 exec_start = "/usr/bin/timidity -iA"
 restart = "on-failure"
 
+# gam, the llama-server that mclaude uses, is not one of mb's machines: `mb remote gam
+# --ask-sudo-password` sends remote/gam there and runs `mise bootstrap` in it
+# (remote/gam/README.md). The gam:* tasks (tasks/gam) reach it over ssh.
+[bootstrap.remote]
+source = "../../remote/gam"
+
+[bootstrap.remote.hosts.gam]
+host = "gam.home.arpa"
+user = "eggplants"
+
 [dotfiles]
 "~/.config/ghostty/config.ghostty" = { source = "dotfiles/ghostty/config.ghostty" }
 "~/.config/wine/font-noaa.conf" = { source = "dotfiles/wine/font-noaa.conf" }

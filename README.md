@@ -115,6 +115,16 @@ On a new disk, open denpa, check the tuners and the card reader in Settings > Re
 
 </details>
 
+### gam (LLM server)
+
+gam is not one of the machines above: Ubuntu Desktop applies [`remote/gam`](./remote/gam/README.md) to it over SSH.
+
+```bash
+mb remote gam --ask-sudo-password --dry-run
+mb remote gam --ask-sudo-password
+mise run gam:status
+```
+
 ## Family
 
 - [eggplants/mb](https://github.com/eggplants/mb) <- here

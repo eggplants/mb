@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Follow the logs of gam's model download and llama-server"
+set -euo pipefail
+exec ssh -t eggplants@gam.home.arpa journalctl -f -n 50 -u llama-model.service -u llama-server.service

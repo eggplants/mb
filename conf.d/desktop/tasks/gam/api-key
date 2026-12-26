@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Print gam's llama-server API key (e.g. export OPENAI_API_KEY=\"$(mise run gam:api-key)\")"
+#MISE quiet=true
+set -euo pipefail
+# also mclaude's apiKeyHelper (setup:mclaude), so it prints the key and nothing else
+exec ssh eggplants@gam.home.arpa 'grep -v ^# /etc/llama-server/api-keys'
