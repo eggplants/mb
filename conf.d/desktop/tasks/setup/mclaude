@@ -4,10 +4,10 @@ set -euo pipefail
 
 # mclaude is the work account on macOS; on Ubuntu Desktop it is the local LLM instead. Only the
 # values below are merged into ~/.mclaude/settings.json. The API key stays out of the repo:
-# apiKeyHelper fetches it over ssh with the gam:api-key task of ~/prog/my-ai, and Claude Code
-# sends it as Authorization: Bearer, which llama-server checks.
-my_ai=~/prog/my-ai
-helper='cd ~/prog/my-ai && mise run gam:api-key'
+# apiKeyHelper fetches it over ssh with gam:api-key (tasks/gam/api-key), and Claude Code sends it
+# as Authorization: Bearer, which llama-server checks. The helper runs in the session's folder,
+# whose own mise config could change the env list or be untrusted, so it runs mise from ~.
+helper='cd ~ && mise run gam:api-key'
 model=deepseek-v4.1-flash-uncensored
 # model=deepseek-v4.1-flash
 vars=(
@@ -48,7 +48,4 @@ fi
 # an API key set by hand outranks apiKeyHelper
 if jq -e '.env.ANTHROPIC_AUTH_TOKEN // .env.ANTHROPIC_API_KEY // empty' "$dst" >/dev/null; then
   echo "setup:mclaude: remove ANTHROPIC_AUTH_TOKEN / ANTHROPIC_API_KEY from .env in $dst, or apiKeyHelper is not used" >&2
-fi
-if ! grep -qF '[tasks."gam:api-key"]' "$my_ai/mise.toml" 2>/dev/null; then
-  echo "setup:mclaude: apiKeyHelper runs gam:api-key in $my_ai, which has no such task; mclaude cannot authenticate" >&2
 fi
