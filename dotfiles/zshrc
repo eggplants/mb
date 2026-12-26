@@ -37,6 +37,8 @@ zstyle ':completion:*:default' list-colors "${(s.:.)LS_COLORS}"
 # aliases
 alias ll='ls -lGF --color=auto'
 alias ls='ls -GF --color=auto'
+# mclaude: a second Claude Code profile; the work account on macOS, the local llama-server on
+# gam.home.arpa on Ubuntu Desktop (setup:mclaude in conf.d/desktop)
 alias mclaude='CLAUDE_CONFIG_DIR=~/.mclaude claude'
 # Ubuntu Desktop: font-noaa.conf comes from conf.d/desktop
 [[ -r $HOME/.config/wine/font-noaa.conf ]] &&
