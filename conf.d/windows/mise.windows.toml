@@ -9,6 +9,7 @@ ripgrep = "latest"
 "aqua:azu/dockerfile-pin" = "latest"
 uv = "latest"
 node = "latest"
+opencode = "latest"
 "npm:@bitwarden/cli" = "latest"
 "npm:@bitwarden/mcp-server" = "latest"
 "pipx:claude-statusbar" = "3.53.1"
@@ -65,7 +66,7 @@ zsh = false
 [tasks.bootstrap]
 description = "Run imperative setup steps after the declarative bootstrap"
 depends = ["host:check"]
-run = [{ task = "setup:pwsh" }, { task = "setup:nano" }, { task = "setup:gpg" }, { task = "setup:git" }, { task = "setup:claude" }, { task = "setup:bitwarden" }]
+run = [{ task = "setup:pwsh" }, { task = "setup:nano" }, { task = "setup:gpg" }, { task = "setup:git" }, { task = "setup:claude" }, { task = "setup:bitwarden" }, { task = "setup:opencode" }]
 
 [task_config]
 includes = ["tasks"]

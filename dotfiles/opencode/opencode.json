@@ -1,0 +1,46 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "gam/deepseek-v4.1-flash-uncensored",
+  "update": "disable",
+  "agents": {
+    "title": {
+      "disabled": true
+    }
+  },
+  "providers": {
+    "gam": {
+      "name": "gam",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://gam.home.arpa:8080/v1",
+        "apiKey": "{file:~/.config/opencode/gam-api-key}"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        },
+        "deepseek-v4.1-flash-uncensored": {
+          "name": "DeepSeek V4.1 Flash Uncensored",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+}

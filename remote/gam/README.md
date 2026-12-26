@@ -53,10 +53,16 @@ export OPENAI_BASE_URL=http://gam.home.arpa:8080/v1
 export OPENAI_API_KEY="$(mise run gam:api-key)"
 ```
 
-Claude Code: `mclaude`, set up by [`setup:mclaude`](../../conf.d/desktop/tasks/setup/mclaude).
+[opencode](https://opencode.ai) on macOS, Ubuntu Desktop and Windows: [`opencode.json`](../../dotfiles/opencode/opencode.json) defines the provider `gam`, and [`setup:opencode`](../../shared/tasks/opencode/setup/opencode) fetches the API key into `~/.config/opencode/gam-api-key`.
 
 ```bash
-# With `claude`:
+opencode
+opencode run -m gam/deepseek-v4.1-flash 'Explain this repository'
+```
+
+Claude Code:
+
+```bash
 ANTHROPIC_BASE_URL=http://gam.home.arpa:8080 ANTHROPIC_AUTH_TOKEN="$(mise run gam:api-key)" \
   ANTHROPIC_MODEL=deepseek-v4.1-flash ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4.1-flash claude
 ```
@@ -67,10 +73,10 @@ ANTHROPIC_BASE_URL=http://gam.home.arpa:8080 ANTHROPIC_AUTH_TOKEN="$(mise run ga
 
 Edit `[vars]` in [`mise.toml`](mise.toml), then apply. llama-server restarts and reloads the model.
 
-- `ctx_size`: 131072 tokens (the model takes up to 1M). Lower it if llama-server runs out of memory at load.
+- `ctx_size`: 131072 tokens (the model takes up to 1M). Lower it if llama-server runs out of memory at load. `limit.context` in [`opencode.json`](../../dotfiles/opencode/opencode.json) repeats it.
 - `extra_args`: for every model, e.g. `--reasoning-effort medium` (the template default is high) or `--cache-type-k q8_0`.
 - `llama_cpp`: a `bNNNNN` [release](https://github.com/ggml-org/llama.cpp/releases), at least 7 days old.
-- `models`: the ids of the models; the first loads at start. Each id needs `<id>_name` (the `model` requests use), `<id>_repo`, `<id>_revision`, `<id>_file` (the first shard, `...-00001-of-0000N.gguf`) and `<id>_engram` (empty if the shards hold the Engram table). llama-server stays off while a new model downloads (about 50 minutes for 230 GB). After removing an id, delete its directory from `/srv/models` by hand.
+- `models`: the ids of the models; the first loads at start. Each id needs `<id>_name` (the `model` requests use), `<id>_repo`, `<id>_revision`, `<id>_file` (the first shard, `...-00001-of-0000N.gguf`) and `<id>_engram` (empty if the shards hold the Engram table). llama-server stays off while a new model downloads (about 50 minutes for 230 GB). After removing an id, delete its directory from `/srv/models` by hand. opencode lists the models of [`opencode.json`](../../dotfiles/opencode/opencode.json), so change them there too.
 
 ### Speed and memory benchmarks
 

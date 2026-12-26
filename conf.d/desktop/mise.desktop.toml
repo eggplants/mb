@@ -1,3 +1,6 @@
+[tools]
+opencode = "latest"
+
 [bootstrap.packages]
 "apt:ibus-mozc" = "latest"
 "apt:fonts-noto-cjk" = "latest"
@@ -67,7 +70,7 @@ user = "eggplants"
 "~/.local/share/applications/android-studio.desktop" = { source = "dotfiles/android-studio/android-studio.desktop.tera", mode = "template" }
 
 [tasks.bootstrap]
-depends_post = ["setup:desktop", "setup:mclaude"]
+depends_post = ["setup:desktop", "setup:opencode"]
 
 [task_config]
-includes = ["tasks"]
+includes = ["tasks", "../../shared/tasks/opencode"]

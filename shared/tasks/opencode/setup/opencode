@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Fetch the API key of gam's llama-server over ssh into ~/.config/opencode/gam-api-key, which opencode.json reads"
+set -euo pipefail
+
+dst=~/.config/opencode/gam-api-key
+if ! key="$(ssh -o BatchMode=yes -o ConnectTimeout=10 eggplants@gam.home.arpa 'grep -m1 -v ^# /etc/llama-server/api-keys')" ||
+  [[ -z $key ]]; then
+  if [[ -s $dst ]]; then
+    echo "setup:opencode: could not read the API key from gam over ssh; keeping $dst" >&2
+  else
+    echo "setup:opencode: could not read the API key from gam over ssh; opencode cannot use gam until $dst holds it" >&2
+  fi
+  exit 0
+fi
+
+if [[ "$(cat "$dst" 2>/dev/null || :)" != "$key" ]]; then
+  mkdir -p "${dst%/*}"
+  tmp="$(mktemp "$dst.XXXXXX")"
+  printf '%s\n' "$key" >"$tmp"
+  mv "$tmp" "$dst"
+fi

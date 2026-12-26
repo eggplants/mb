@@ -18,6 +18,7 @@ colima = "latest"
 lima = "latest"
 mas = "latest"
 mkcert = "latest"
+opencode = "latest"
 protoc = "latest"
 shellcheck = "latest"
 shfmt = "latest"
@@ -141,7 +142,8 @@ run = [
   { task = "setup:docker" },
   { task = "setup:vscode" },
   { task = "setup:claude" },
+  { task = "setup:opencode" },
 ]
 
 [task_config]
-includes = ["tasks", "../../shared/tasks/gpg", "../../shared/tasks/claude", "../../shared/tasks/workstation"]
+includes = ["tasks", "../../shared/tasks/gpg", "../../shared/tasks/claude", "../../shared/tasks/workstation", "../../shared/tasks/opencode"]
