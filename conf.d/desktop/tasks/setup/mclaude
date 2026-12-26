@@ -15,8 +15,8 @@ vars=(
   # the key does not change, so run apiKeyHelper at startup (and on a 401) only, not every
   # 5 minutes: 24 hours
   CLAUDE_CODE_API_KEY_HELPER_TTL_MS=86400000
-  # llama-server runs in router mode and loads whichever model a request names, so every tier
-  # names the one that stays loaded
+  # llama-server runs in router mode and loads whichever model a request names; every tier
+  # names the same one, so that requests do not swap models
   "ANTHROPIC_MODEL=$model"
   "ANTHROPIC_DEFAULT_FABLE_MODEL=$model"
   "ANTHROPIC_DEFAULT_OPUS_MODEL=$model"
