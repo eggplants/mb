@@ -119,9 +119,9 @@ On a new disk, open denpa, check the tuners and the card reader in Settings > Re
 
 </details>
 
-### gam (LLM server)
+### gam / Ubuntu Server 26.10 on GEEKOM A9 Mega
 
-gam is not one of the machines above: Ubuntu Desktop applies [`remote/gam`](./remote/gam/README.md) to it over SSH.
+See: [`remote/gam`](./remote/gam/README.md)
 
 ```bash
 mb remote gam --ask-sudo-password --dry-run
