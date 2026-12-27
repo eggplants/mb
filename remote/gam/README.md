@@ -1,11 +1,11 @@
-# gam / GEEKOM A9 Mega
+# gam
 
 - Web UI: <http://gam.home.arpa:8080/>
 - API key: `mise run gam:api-key`
 
 ## Spec
 
-<https://geekom.jp/products/geekom-ai-minipc-a9-mega>
+[GEEKOM A9 Mega](https://geekom.jp/products/geekom-ai-minipc-a9-mega)
 
 - Ryzen AI Max+ 395
 - 128 GB unified memory
