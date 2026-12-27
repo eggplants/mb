@@ -1,5 +1,6 @@
 [tools]
 opencode = "latest"
+"github:RustXNG/RustXNG" = { version = "latest", bin = "rustxng" }
 
 [bootstrap.packages]
 "apt:ibus-mozc" = "latest"

@@ -19,6 +19,7 @@ lima = "latest"
 mas = "latest"
 mkcert = "latest"
 opencode = "latest"
+"github:RustXNG/RustXNG" = { version = "latest", bin = "rustxng" }
 protoc = "latest"
 shellcheck = "latest"
 shfmt = "latest"

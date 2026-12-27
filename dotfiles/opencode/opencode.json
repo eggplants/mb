@@ -2,6 +2,15 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "gam/deepseek-v4.1-flash-uncensored",
   "update": "disable",
+  "websearch": false,
+  "mcp": {
+    "servers": {
+      "rustxng": {
+        "type": "local",
+        "command": ["rustxng", "mcp"]
+      }
+    }
+  },
   "agents": {
     "title": {
       "disabled": true

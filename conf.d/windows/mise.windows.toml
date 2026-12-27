@@ -10,6 +10,7 @@ ripgrep = "latest"
 uv = "latest"
 node = "latest"
 opencode = "latest"
+"github:RustXNG/RustXNG" = { version = "latest", bin = "rustxng" }
 "npm:@bitwarden/cli" = "latest"
 "npm:@bitwarden/mcp-server" = "latest"
 "pipx:claude-statusbar" = "3.53.1"
