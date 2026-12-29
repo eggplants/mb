@@ -23,8 +23,6 @@
 
 ## Apply
 
-On Ubuntu Desktop, `mb remote gam` uploads this directory and runs `mise bootstrap` in it on gam. `[bootstrap.remote]` and the `gam:*` tasks are in [`conf.d/desktop`](../../conf.d/desktop/mise.desktop.toml).
-
 ```bash
 mb remote gam --ask-sudo-password --dry-run
 mb remote gam --ask-sudo-password
@@ -51,18 +49,13 @@ ssh -t gam.home.arpa sudo reboot
 ```bash
 export OPENAI_BASE_URL=http://gam.home.arpa:8080/v1
 export OPENAI_API_KEY="$(mise run gam:api-key)"
-```
 
-[opencode](https://opencode.ai) on macOS, Ubuntu Desktop and Windows: [`opencode.json`](../../dotfiles/opencode/opencode.json) defines the provider `gam`, and [`setup:opencode`](../../shared/tasks/opencode/setup/opencode) fetches the API key into `~/.config/opencode/gam-api-key`.
-
-```bash
+# with opencode
+browse pair
 opencode
 opencode run -m gam/deepseek-v4.1-flash 'Explain this repository'
-```
 
-Claude Code:
-
-```bash
+# with claude code
 ANTHROPIC_BASE_URL=http://gam.home.arpa:8080 ANTHROPIC_AUTH_TOKEN="$(mise run gam:api-key)" \
   ANTHROPIC_MODEL=deepseek-v4.1-flash ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4.1-flash claude
 ```

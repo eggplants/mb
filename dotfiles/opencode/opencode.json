@@ -8,6 +8,18 @@
       "rustxng": {
         "type": "local",
         "command": ["rustxng", "mcp"]
+      },
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/eggplants/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/eggplants",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
       }
     }
   },

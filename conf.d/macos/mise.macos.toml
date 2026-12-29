@@ -20,6 +20,7 @@ mas = "latest"
 mkcert = "latest"
 opencode = "latest"
 "github:RustXNG/RustXNG" = { version = "latest", bin = "rustxng" }
+"npm:@opencode/browse" = "latest"
 protoc = "latest"
 shellcheck = "latest"
 shfmt = "latest"
