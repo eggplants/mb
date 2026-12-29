@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":prHourlyLimitNone"
+  ],
+  "ignorePresets": ["security:minimumReleaseAgeNpm"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * 1 * *"],
+  "minimumReleaseAge": "7 days",
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "One pull request a month for the actions, digests and version comments alike.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "One pull request a month for the tools mise.toml pins.",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "Only .mise.toml, the dev config of this repo, is Renovate's: `mb` applies the machines' own configs as they are written, where a tool asks for `latest` or for a version chosen by hand.",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["conf.d/**", "remote/**", "plugins/**"],
+      "enabled": false
+    },
+    {
+      "description": "Arcane's `:latest` image updates itself from Arcane's UI.",
+      "matchFileNames": ["compose/arcane/**"],
+      "enabled": false
+    },
+    {
+      "description": "The images compose/denpa runs on, every day, as Dependabot did.",
+      "matchManagers": ["docker-compose"],
+      "matchFileNames": ["compose/denpa/**"],
+      "groupName": "docker images",
+      "schedule": ["* 0-3 * * *"]
+    },
+    {
+      "description": "ghcr.io, quay.io, gcr.io and mcr.microsoft.com give no release date, which minimumReleaseAge waits on: their images would never come up, so they go ahead as soon as they are out, as with Dependabot.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/**",
+        "quay.io/**",
+        "gcr.io/**",
+        "mcr.microsoft.com/**"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
+}
