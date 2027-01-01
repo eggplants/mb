@@ -13,9 +13,6 @@ mise run pre-commit  # = ci; install the git hook with `mkdir -p .git/hooks && m
 mb --dry-run       # preview on this machine (zsh function in dotfiles/zshrc)
 mb                 # git pull --ff-only, then `cd ~ && mise bootstrap`
 mb remote gam --ask-sudo-password [--dry-run]  # Ubuntu Desktop: apply remote/gam to gam over SSH
-
-mise run renovate-validate  # check .github/renovate.json
-mise run renovate-dry-run   # report what Renovate would raise, changing nothing
 ```
 
 Renovate (`.github/renovate.json`) raises the action digests and the tools in `.mise.toml` once a month, and the images of `compose/denpa` (tag and digest) every day. It leaves the machines' own configs (`conf.d/`, `remote/`, `plugins/`) as they are written, `latest` and the versions chosen by hand alike, and `compose/arcane`, whose `:latest` image updates itself.

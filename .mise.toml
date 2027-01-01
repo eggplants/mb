@@ -1,7 +1,4 @@
 [tools]
-node = { version = "26.15.1", os = ["linux", "macos", "windows"] }  # [skip ci]
-# https://github.com/yarnpkg/berry/issues/7182
-"npm:renovate" = { version = "45.53.0", os = ["linux", "macos", "windows"], trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }  # [skip ci]
 rumdl = { version = "0.4.4", os = ["linux", "macos", "windows"] }
 shellcheck = { version = "0.12.0", os = ["linux", "macos", "windows"] }
 shfmt = { version = "3.15.0", os = ["linux", "macos", "windows"] }
@@ -47,13 +44,3 @@ run = "bash ci/check.sh"
 [tasks.pre-commit]
 description = "Run before every commit (git hook)"
 depends = ["ci"]
-
-[tasks.renovate-validate]
-description = "Validate .github/renovate.json"
-run = "renovate-config-validator --strict"
-env = { RENOVATE_X_IGNORE_RE2 = "true" }
-
-[tasks.renovate-dry-run]
-description = "Report what Renovate would raise, changing nothing"
-run = "renovate --platform=local --report-type=logging"
-env = { RENOVATE_X_IGNORE_RE2 = "true" }
