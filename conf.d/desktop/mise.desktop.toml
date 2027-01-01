@@ -2,6 +2,8 @@
 opencode = "latest"
 "github:RustXNG/RustXNG" = { version = "latest", bin = "rustxng" }
 "npm:@opencode/browse" = "latest"
+# https://github.com/yarnpkg/berry/issues/7182
+"npm:renovate" = { version = "latest", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 
 [bootstrap.packages]
 "apt:ibus-mozc" = "latest"
