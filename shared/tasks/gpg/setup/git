@@ -3,7 +3,7 @@
 #MISE raw=true
 set -euo pipefail
 
-if gpg --list-secret-keys 2>/dev/null | grep -q '^sec'; then
+if grep -q '^sec' <<<"$(gpg --list-secret-keys 2>/dev/null)"; then
   key="$(gpg --list-secret-keys --with-colons | awk -F: '$1=="sec"{s=1;next} s&&$1=="fpr"{k=$10;s=0} END{print k}')"
   email="$(gpg --list-keys --with-colons | awk -F: '$1=="uid"{print $10; exit}' | sed 's/.*<\(.*\)>.*/\1/')"
   git config --file ~/.gitconfig.local user.signingkey "$key"

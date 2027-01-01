@@ -20,7 +20,7 @@ if [[ "$(timedatectl show -p Timezone --value)" != Asia/Tokyo ]]; then
   sudo timedatectl set-timezone Asia/Tokyo
 fi
 
-if ! locale -a | grep -qx en_US.utf8 || ! locale -a | grep -qx ja_JP.utf8; then
+if ! grep -qx en_US.utf8 <<<"$(locale -a)" || ! grep -qx ja_JP.utf8 <<<"$(locale -a)"; then
   sudo locale-gen
 fi
 

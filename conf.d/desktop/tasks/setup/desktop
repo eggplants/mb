@@ -53,7 +53,7 @@ fi
 
 shell_version="$(gnome-shell --version | awk '{print $3}')"
 for uuid in runcat@kolesnikov.se caffeine@patapon.info; do
-  gnome-extensions list | grep -qx "$uuid" && continue
+  grep -qx "$uuid" <<<"$(gnome-extensions list)" && continue
   path="$(
     curl -fsSL "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_version" |
       jq -r .download_url

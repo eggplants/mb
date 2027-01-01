@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! dpkg --print-foreign-architectures | grep -qx i386; then
+if ! grep -qx i386 <<<"$(dpkg --print-foreign-architectures)"; then
   sudo dpkg --add-architecture i386
 fi
 
@@ -9,7 +9,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 install_deb() {
-  if dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'; then
+  if grep -q 'ok installed' <<<"$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)"; then
     return
   fi
   curl -fL --retry 3 -o "$tmp/$1.deb" "$2"
@@ -44,7 +44,7 @@ else
   echo "install-vendor-debs: could not look up the Bitwarden desktop release; skipped" >&2
 fi
 
-if ! dpkg-query -W -f='${Status}' qfinderpro 2>/dev/null | grep -q 'ok installed'; then
+if ! grep -q 'ok installed' <<<"$(dpkg-query -W -f='${Status}' qfinderpro 2>/dev/null)"; then
   curl -fsSL -o "$tmp/release.xml" 'https://eu1.qnap.com/Liveupdate/SoftwareRelease.xml'
   url="$(grep -oEm1 'https?://[^"<]+/QNAPQfinderProUbuntux64[^"<]+\.deb' "$tmp/release.xml")"
   curl -fL --retry 3 -o "$tmp/qfinder.deb" "$url"

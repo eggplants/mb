@@ -21,7 +21,7 @@ elif grep -aqsi nanopi /proc/device-tree/model; then
 elif [[ "$(. /etc/os-release 2>/dev/null && echo "$ID")" == ubuntu ]]; then
   platform=ubuntu env='["linux", "ubuntu"]'
   if [[ "${DESKTOP:-}" == 1 ]] || { [[ -z "${DESKTOP:-}" ]] &&
-    dpkg-query -W -f='${Status}' ubuntu-desktop-minimal 2>/dev/null | grep -q 'ok installed'; }; then
+    grep -q 'ok installed' <<<"$(dpkg-query -W -f='${Status}' ubuntu-desktop-minimal 2>/dev/null)"; }; then
     env='["linux", "ubuntu", "desktop"]'
   fi
 else

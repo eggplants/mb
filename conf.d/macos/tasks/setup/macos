@@ -11,6 +11,6 @@ if [[ -d /Applications/Xcode.app ]] && ! xcodebuild -license check &>/dev/null; 
   sudo xcodebuild -license accept
 fi
 
-if ! spctl --status 2>/dev/null | grep -q disabled; then
+if ! grep -q disabled <<<"$(spctl --status 2>/dev/null)"; then
   sudo spctl --master-disable || :
 fi
